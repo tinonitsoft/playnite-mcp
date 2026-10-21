@@ -37,9 +37,15 @@ namespace PlayniteMcp
             }
 
             var version = GetType().Assembly.GetName().Version.ToString(3);
+            var search = new SearchGamesTool(PlayniteApi);
             var handler = new McpHandler(version, new IMcpTool[]
             {
-                new GetLibraryStatsTool(PlayniteApi)
+                new GetLibraryStatsTool(PlayniteApi),
+                search,
+                new GetGameTool(PlayniteApi),
+                new ListValuesTool(PlayniteApi),
+                new GetRecentlyPlayedTool(search),
+                new GetMostPlayedTool(search)
             });
 
             try

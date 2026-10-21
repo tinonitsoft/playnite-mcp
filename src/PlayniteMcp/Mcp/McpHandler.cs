@@ -103,7 +103,8 @@ namespace PlayniteMcp.Mcp
                 {
                     ["name"] = tool.Name,
                     ["description"] = tool.Description,
-                    ["inputSchema"] = tool.InputSchema
+                    // Tools share one schema instance; adding it to the array would re-parent it.
+                    ["inputSchema"] = tool.InputSchema.DeepClone()
                 });
             }
 
@@ -119,6 +120,17 @@ namespace PlayniteMcp.Mcp
             }
 
             var arguments = parameters["arguments"] as JObject ?? new JObject();
+
+            // Report typos instead of silently ignoring a filter the model thinks it applied.
+            var known = (tool.InputSchema["properties"] as JObject)?.Properties().Select(p => p.Name).ToList() ?? new List<string>();
+            var unknown = arguments.Properties().Select(p => p.Name).Where(n => !known.Contains(n)).ToList();
+            if (unknown.Count > 0)
+            {
+                return ToolResult(
+                    $"Unknown argument(s): {string.Join(", ", unknown)}. Valid arguments: {string.Join(", ", known)}.",
+                    isError: true);
+            }
+
             try
             {
                 var result = tool.Execute(arguments);
