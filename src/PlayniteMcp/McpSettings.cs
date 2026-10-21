@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 
 namespace PlayniteMcp
 {
+    /// <summary>Persisted plugin settings.</summary>
     public class McpSettings
     {
         public const int DefaultPort = 39821;
@@ -11,6 +12,11 @@ namespace PlayniteMcp
         public int Port { get; set; } = DefaultPort;
         public string Token { get; set; }
         public bool AllowModifications { get; set; } = false;
+
+        public McpSettings Clone()
+        {
+            return (McpSettings)MemberwiseClone();
+        }
 
         public static string GenerateToken()
         {

@@ -1,0 +1,65 @@
+<UserControl x:Class="PlayniteMcp.McpSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="600">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+            <CheckBox Content="Enable MCP server" IsChecked="{Binding Enabled}" />
+            <TextBlock Text="{Binding Status}" Margin="0,6,0,0" TextWrapping="Wrap" Opacity="0.75" />
+
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Port:" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBox Grid.Column="1" Width="100" HorizontalAlignment="Left"
+                         Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Row="1" Text="Access token:" VerticalAlignment="Center" Margin="0,10,10,0" />
+                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" IsReadOnly="True"
+                         Text="{Binding Token, Mode=OneWay}" />
+                <Button Grid.Row="1" Grid.Column="2" Content="Copy" Margin="10,10,0,0"
+                        Command="{Binding CopyTokenCommand}" />
+                <Button Grid.Row="1" Grid.Column="3" Content="Regenerate" Margin="10,10,0,0"
+                        Command="{Binding RegenerateTokenCommand}"
+                        ToolTip="Creates a new token. Clients using the old one must be updated." />
+            </Grid>
+
+            <CheckBox Content="Allow modifications" IsChecked="{Binding AllowModifications}" Margin="0,20,0,0" />
+            <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Opacity="0.75"
+                       Text="Lets connected AI assistants change completion status, tags, favorite and hidden flags, user score and notes. When off, only read-only tools are offered." />
+
+            <TextBlock Text="Claude Code" FontWeight="Bold" Margin="0,25,0,6" />
+            <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6"
+                       Text="Run this in a terminal to register the server for all your projects:" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Copy" Margin="10,0,0,0" VerticalAlignment="Top"
+                        Command="{Binding CopyClaudeCommandCommand}" />
+                <TextBox IsReadOnly="True" TextWrapping="Wrap" Text="{Binding ClaudeCommand, Mode=OneWay}" />
+            </DockPanel>
+
+            <TextBlock Text="Other MCP clients" FontWeight="Bold" Margin="0,25,0,6" />
+            <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6"
+                       Text="For clients configured with an mcp.json file that supports HTTP servers (e.g. LM Studio, Cursor):" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Copy" Margin="10,0,0,0" VerticalAlignment="Top"
+                        Command="{Binding CopyJsonConfigCommand}" />
+                <TextBox IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas"
+                         Text="{Binding JsonConfig, Mode=OneWay}" />
+            </DockPanel>
+
+            <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" Opacity="0.75"
+                       Text="Changes take effect when you save. The server only listens on this computer (127.0.0.1)." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
