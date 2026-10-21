@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows.Controls;
 using Playnite.SDK;
 using Playnite.SDK.Events;
@@ -73,7 +74,7 @@ namespace PlayniteMcp
 
             var version = GetType().Assembly.GetName().Version.ToString(3);
             var search = new SearchGamesTool(PlayniteApi);
-            var handler = new McpHandler(version, new IMcpTool[]
+            var tools = new List<IMcpTool>
             {
                 new GetLibraryStatsTool(PlayniteApi),
                 search,
@@ -81,7 +82,31 @@ namespace PlayniteMcp
                 new ListValuesTool(PlayniteApi),
                 new GetRecentlyPlayedTool(search),
                 new GetMostPlayedTool(search)
-            });
+            };
+
+            var instructions = "Access to the user's Playnite game library. Use search_games with filters and paging; " +
+                "libraries can contain thousands of games. Use list_values to find exact filter values.";
+            if (Settings.AllowModifications)
+            {
+                tools.AddRange(new IMcpTool[]
+                {
+                    new SetCompletionStatusTool(PlayniteApi),
+                    new AddTagsTool(PlayniteApi),
+                    new RemoveTagsTool(PlayniteApi),
+                    new SetFavoriteTool(PlayniteApi),
+                    new SetHiddenTool(PlayniteApi),
+                    new SetUserScoreTool(PlayniteApi),
+                    new AppendNoteTool(PlayniteApi)
+                });
+                instructions += " Write tools change the user's library: only use them when the user asks for a change, " +
+                    "and confirm before changing many games at once.";
+            }
+            else
+            {
+                instructions += " The library is read-only; the user can enable modifications in the extension settings.";
+            }
+
+            var handler = new McpHandler(version, instructions, tools);
 
             try
             {

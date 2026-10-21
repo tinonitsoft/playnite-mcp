@@ -16,11 +16,13 @@ namespace PlayniteMcp.Mcp
         private static readonly string[] supportedProtocolVersions = { "2025-06-18", "2025-03-26", "2024-11-05" };
 
         private readonly string serverVersion;
+        private readonly string instructions;
         private readonly Dictionary<string, IMcpTool> tools;
 
-        public McpHandler(string serverVersion, IEnumerable<IMcpTool> tools)
+        public McpHandler(string serverVersion, string instructions, IEnumerable<IMcpTool> tools)
         {
             this.serverVersion = serverVersion;
+            this.instructions = instructions;
             this.tools = tools.ToDictionary(t => t.Name);
         }
 
@@ -89,8 +91,7 @@ namespace PlayniteMcp.Mcp
                     ["name"] = "playnite",
                     ["version"] = serverVersion
                 },
-                ["instructions"] = "Read access to the user's Playnite game library. " +
-                    "Use list tools with filters and paging; libraries can contain thousands of games."
+                ["instructions"] = instructions
             };
         }
 
@@ -104,7 +105,8 @@ namespace PlayniteMcp.Mcp
                     ["name"] = tool.Name,
                     ["description"] = tool.Description,
                     // Tools share one schema instance; adding it to the array would re-parent it.
-                    ["inputSchema"] = tool.InputSchema.DeepClone()
+                    ["inputSchema"] = tool.InputSchema.DeepClone(),
+                    ["annotations"] = new JObject { ["readOnlyHint"] = !(tool is IMcpWriteTool) }
                 });
             }
 

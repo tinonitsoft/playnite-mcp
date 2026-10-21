@@ -14,6 +14,11 @@ namespace PlayniteMcp.Mcp
         object Execute(JObject arguments);
     }
 
+    /// <summary>A tool that modifies the library; only offered when modifications are allowed.</summary>
+    public interface IMcpWriteTool : IMcpTool
+    {
+    }
+
     /// <summary>Thrown by tools for invalid input; reported back to the model as a tool error.</summary>
     public class McpToolException : System.Exception
     {
