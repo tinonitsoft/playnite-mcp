@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Playnite.SDK;
+
+namespace PlayniteMcp.Mcp
+{
+    /// <summary>Dispatches MCP JSON-RPC messages. Transport-agnostic.</summary>
+    public class McpHandler
+    {
+        private static readonly ILogger logger = LogManager.GetLogger();
+
+        // Newest first; we echo the client's version if we know it, otherwise offer the newest.
+        private static readonly string[] supportedProtocolVersions = { "2025-06-18", "2025-03-26", "2024-11-05" };
+
+        private readonly string serverVersion;
+        private readonly Dictionary<string, IMcpTool> tools;
+
+        public McpHandler(string serverVersion, IEnumerable<IMcpTool> tools)
+        {
+            this.serverVersion = serverVersion;
+            this.tools = tools.ToDictionary(t => t.Name);
+        }
+
+        /// <summary>
+        /// Handles a single JSON-RPC message. Returns the response object, or null for notifications.
+        /// </summary>
+        public JObject Handle(JObject message)
+        {
+            var id = message["id"];
+            var method = message.Value<string>("method");
+            var isNotification = id == null;
+
+            if (method == null)
+            {
+                // A response from the client (we never send requests) - nothing to do.
+                return isNotification ? null : Error(id, -32600, "Invalid request: missing method");
+            }
+
+            if (isNotification)
+            {
+                return null;
+            }
+
+            try
+            {
+                var parameters = message["params"] as JObject ?? new JObject();
+                switch (method)
+                {
+                    case "initialize":
+                        return Result(id, Initialize(parameters));
+                    case "ping":
+                        return Result(id, new JObject());
+                    case "tools/list":
+                        return Result(id, ListTools());
+                    case "tools/call":
+                        return Result(id, CallTool(parameters));
+                    default:
+                        return Error(id, -32601, $"Method not found: {method}");
+                }
+            }
+            catch (JsonRpcException e)
+            {
+                return Error(id, e.Code, e.Message);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, $"MCP method {method} failed.");
+                return Error(id, -32603, "Internal error: " + e.Message);
+            }
+        }
+
+        private JObject Initialize(JObject parameters)
+        {
+            var requested = parameters.Value<string>("protocolVersion");
+            var version = supportedProtocolVersions.Contains(requested) ? requested : supportedProtocolVersions[0];
+
+            return new JObject
+            {
+                ["protocolVersion"] = version,
+                ["capabilities"] = new JObject
+                {
+                    ["tools"] = new JObject { ["listChanged"] = false }
+                },
+                ["serverInfo"] = new JObject
+                {
+                    ["name"] = "playnite",
+                    ["version"] = serverVersion
+                },
+                ["instructions"] = "Read access to the user's Playnite game library. " +
+                    "Use list tools with filters and paging; libraries can contain thousands of games."
+            };
+        }
+
+        private JObject ListTools()
+        {
+            var list = new JArray();
+            foreach (var tool in tools.Values)
+            {
+                list.Add(new JObject
+                {
+                    ["name"] = tool.Name,
+                    ["description"] = tool.Description,
+                    ["inputSchema"] = tool.InputSchema
+                });
+            }
+
+            return new JObject { ["tools"] = list };
+        }
+
+        private JObject CallTool(JObject parameters)
+        {
+            var name = parameters.Value<string>("name");
+            if (name == null || !tools.TryGetValue(name, out var tool))
+            {
+                throw new JsonRpcException(-32602, $"Unknown tool: {name}");
+            }
+
+            var arguments = parameters["arguments"] as JObject ?? new JObject();
+            try
+            {
+                var result = tool.Execute(arguments);
+                var json = JsonConvert.SerializeObject(result, Formatting.None);
+                return ToolResult(json, isError: false);
+            }
+            catch (McpToolException e)
+            {
+                return ToolResult(e.Message, isError: true);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, $"MCP tool {name} failed.");
+                return ToolResult("Tool failed: " + e.Message, isError: true);
+            }
+        }
+
+        private static JObject ToolResult(string text, bool isError)
+        {
+            return new JObject
+            {
+                ["content"] = new JArray { new JObject { ["type"] = "text", ["text"] = text } },
+                ["isError"] = isError
+            };
+        }
+
+        private static JObject Result(JToken id, JToken result)
+        {
+            return new JObject { ["jsonrpc"] = "2.0", ["id"] = id, ["result"] = result };
+        }
+
+        public static JObject Error(JToken id, int code, string message)
+        {
+            return new JObject
+            {
+                ["jsonrpc"] = "2.0",
+                ["id"] = id ?? JValue.CreateNull(),
+                ["error"] = new JObject { ["code"] = code, ["message"] = message }
+            };
+        }
+
+        private class JsonRpcException : Exception
+        {
+            public int Code { get; }
+
+            public JsonRpcException(int code, string message) : base(message)
+            {
+                Code = code;
+            }
+        }
+    }
+}

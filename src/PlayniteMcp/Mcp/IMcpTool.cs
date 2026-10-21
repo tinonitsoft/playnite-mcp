@@ -1,0 +1,22 @@
+using Newtonsoft.Json.Linq;
+
+namespace PlayniteMcp.Mcp
+{
+    public interface IMcpTool
+    {
+        string Name { get; }
+        string Description { get; }
+
+        /// <summary>JSON Schema of the tool's arguments object.</summary>
+        JObject InputSchema { get; }
+
+        /// <summary>Runs the tool and returns a JSON-serializable result.</summary>
+        object Execute(JObject arguments);
+    }
+
+    /// <summary>Thrown by tools for invalid input; reported back to the model as a tool error.</summary>
+    public class McpToolException : System.Exception
+    {
+        public McpToolException(string message) : base(message) { }
+    }
+}
