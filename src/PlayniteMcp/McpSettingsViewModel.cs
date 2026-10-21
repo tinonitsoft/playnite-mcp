@@ -23,6 +23,7 @@ namespace PlayniteMcp
 
             CopyTokenCommand = new RelayCommand(() => Copy(Token));
             CopyClaudeCommandCommand = new RelayCommand(() => Copy(ClaudeCommand));
+            CopyClaudeDesktopConfigCommand = new RelayCommand(() => Copy(ClaudeDesktopConfig));
             CopyJsonConfigCommand = new RelayCommand(() => Copy(JsonConfig));
             RegenerateTokenCommand = new RelayCommand(() => Token = McpSettings.GenerateToken());
         }
@@ -36,13 +37,13 @@ namespace PlayniteMcp
         public int Port
         {
             get => port;
-            set => SetValue(ref port, value, nameof(Port), nameof(Endpoint), nameof(ClaudeCommand), nameof(JsonConfig));
+            set => SetValue(ref port, value, nameof(Port), nameof(Endpoint), nameof(ClaudeCommand), nameof(ClaudeDesktopConfig), nameof(JsonConfig));
         }
 
         public string Token
         {
             get => token;
-            set => SetValue(ref token, value, nameof(Token), nameof(ClaudeCommand), nameof(JsonConfig));
+            set => SetValue(ref token, value, nameof(Token), nameof(ClaudeCommand), nameof(ClaudeDesktopConfig), nameof(JsonConfig));
         }
 
         public bool AllowModifications
@@ -70,8 +71,24 @@ namespace PlayniteMcp
             }
         }.ToString(Formatting.Indented);
 
+        // Claude Desktop only launches stdio servers from its config; mcp-remote bridges to HTTP.
+        // mcp-remote expands ${AUTH_HEADER} itself; no space after the colon avoids Windows argument quoting issues.
+        public string ClaudeDesktopConfig => new JObject
+        {
+            ["mcpServers"] = new JObject
+            {
+                ["playnite"] = new JObject
+                {
+                    ["command"] = "npx",
+                    ["args"] = new JArray("-y", "mcp-remote", Endpoint, "--header", "Authorization:${AUTH_HEADER}"),
+                    ["env"] = new JObject { ["AUTH_HEADER"] = "Bearer " + Token }
+                }
+            }
+        }.ToString(Formatting.Indented);
+
         public RelayCommand CopyTokenCommand { get; }
         public RelayCommand CopyClaudeCommandCommand { get; }
+        public RelayCommand CopyClaudeDesktopConfigCommand { get; }
         public RelayCommand CopyJsonConfigCommand { get; }
         public RelayCommand RegenerateTokenCommand { get; }
 

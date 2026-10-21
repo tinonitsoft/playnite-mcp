@@ -48,6 +48,16 @@
                 <TextBox IsReadOnly="True" TextWrapping="Wrap" Text="{Binding ClaudeCommand, Mode=OneWay}" />
             </DockPanel>
 
+            <TextBlock Text="Claude Desktop" FontWeight="Bold" Margin="0,25,0,6" />
+            <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6"
+                       Text="Add this to claude_desktop_config.json (Settings > Developer > Edit Config) and restart Claude Desktop. Requires Node.js 18 or newer." />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Copy" Margin="10,0,0,0" VerticalAlignment="Top"
+                        Command="{Binding CopyClaudeDesktopConfigCommand}" />
+                <TextBox IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas"
+                         Text="{Binding ClaudeDesktopConfig, Mode=OneWay}" />
+            </DockPanel>
+
             <TextBlock Text="Other MCP clients" FontWeight="Bold" Margin="0,25,0,6" />
             <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6"
                        Text="For clients configured with an mcp.json file that supports HTTP servers (e.g. LM Studio, Cursor):" />
