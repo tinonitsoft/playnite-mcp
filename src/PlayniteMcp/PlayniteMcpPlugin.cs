@@ -81,32 +81,28 @@ namespace PlayniteMcp
                 new GetGameTool(PlayniteApi),
                 new ListValuesTool(PlayniteApi),
                 new GetRecentlyPlayedTool(search),
-                new GetMostPlayedTool(search)
+                new GetMostPlayedTool(search),
+                new SetCompletionStatusTool(PlayniteApi),
+                new AddTagsTool(PlayniteApi),
+                new RemoveTagsTool(PlayniteApi),
+                new SetFavoriteTool(PlayniteApi),
+                new SetHiddenTool(PlayniteApi),
+                new SetUserScoreTool(PlayniteApi),
+                new AppendNoteTool(PlayniteApi)
             };
 
             var instructions = "Access to the user's Playnite game library. Use search_games with filters and paging; " +
-                "libraries can contain thousands of games. Use list_values to find exact filter values.";
-            if (Settings.AllowModifications)
+                "libraries can contain thousands of games. Use list_values to find exact filter values. " +
+                "Write tools change the user's library: only use them when the user asks for a change, " +
+                "and confirm before changing many games at once.";
+            if (!Settings.AllowModifications)
             {
-                tools.AddRange(new IMcpTool[]
-                {
-                    new SetCompletionStatusTool(PlayniteApi),
-                    new AddTagsTool(PlayniteApi),
-                    new RemoveTagsTool(PlayniteApi),
-                    new SetFavoriteTool(PlayniteApi),
-                    new SetHiddenTool(PlayniteApi),
-                    new SetUserScoreTool(PlayniteApi),
-                    new AppendNoteTool(PlayniteApi)
-                });
-                instructions += " Write tools change the user's library: only use them when the user asks for a change, " +
-                    "and confirm before changing many games at once.";
-            }
-            else
-            {
-                instructions += " The library is read-only; the user can enable modifications in the extension settings.";
+                instructions += " Modifications are currently disabled: write tools will fail until the user enables " +
+                    "\"Allow modifications\" in Playnite (Add-ons > Extensions settings > Generic > Playnite MCP Server). " +
+                    "If the user asks for a change, tell them how to enable it.";
             }
 
-            var handler = new McpHandler(version, instructions, tools);
+            var handler = new McpHandler(version, instructions, Settings.AllowModifications, tools);
 
             try
             {

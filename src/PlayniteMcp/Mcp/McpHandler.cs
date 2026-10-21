@@ -15,14 +15,23 @@ namespace PlayniteMcp.Mcp
         // Newest first; we echo the client's version if we know it, otherwise offer the newest.
         private static readonly string[] supportedProtocolVersions = { "2025-06-18", "2025-03-26", "2024-11-05" };
 
+        public const string WritesDisabledMessage =
+            "Modifications are disabled. Ask the user to enable \"Allow modifications\" in Playnite: " +
+            "Add-ons > Extensions settings > Generic > Playnite MCP Server, then save. No changes were made.";
+
+        private const string WritesDisabledNote =
+            "[Disabled: requires \"Allow modifications\" in the Playnite MCP Server extension settings.] ";
+
         private readonly string serverVersion;
         private readonly string instructions;
+        private readonly bool allowWrites;
         private readonly Dictionary<string, IMcpTool> tools;
 
-        public McpHandler(string serverVersion, string instructions, IEnumerable<IMcpTool> tools)
+        public McpHandler(string serverVersion, string instructions, bool allowWrites, IEnumerable<IMcpTool> tools)
         {
             this.serverVersion = serverVersion;
             this.instructions = instructions;
+            this.allowWrites = allowWrites;
             this.tools = tools.ToDictionary(t => t.Name);
         }
 
@@ -100,10 +109,12 @@ namespace PlayniteMcp.Mcp
             var list = new JArray();
             foreach (var tool in tools.Values)
             {
+                // Write tools stay listed when disabled so the model can tell the user how to enable them.
+                var disabled = tool is IMcpWriteTool && !allowWrites;
                 list.Add(new JObject
                 {
                     ["name"] = tool.Name,
-                    ["description"] = tool.Description,
+                    ["description"] = disabled ? WritesDisabledNote + tool.Description : tool.Description,
                     // Tools share one schema instance; adding it to the array would re-parent it.
                     ["inputSchema"] = tool.InputSchema.DeepClone(),
                     ["annotations"] = new JObject { ["readOnlyHint"] = !(tool is IMcpWriteTool) }
@@ -119,6 +130,11 @@ namespace PlayniteMcp.Mcp
             if (name == null || !tools.TryGetValue(name, out var tool))
             {
                 throw new JsonRpcException(-32602, $"Unknown tool: {name}");
+            }
+
+            if (tool is IMcpWriteTool && !allowWrites)
+            {
+                return ToolResult(WritesDisabledMessage, isError: true);
             }
 
             var arguments = parameters["arguments"] as JObject ?? new JObject();

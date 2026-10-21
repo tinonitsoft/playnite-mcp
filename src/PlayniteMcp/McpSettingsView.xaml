@@ -37,7 +37,7 @@
 
             <CheckBox Content="Allow modifications" IsChecked="{Binding AllowModifications}" Margin="0,20,0,0" />
             <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Opacity="0.75"
-                       Text="Lets connected AI assistants change completion status, tags, favorite and hidden flags, user score and notes. When off, only read-only tools are offered." />
+                       Text="Lets connected AI assistants change completion status, tags, favorite and hidden flags, user score and notes. When off, assistants still see these tools, but they refuse to run and tell the assistant to ask you to enable this option." />
 
             <TextBlock Text="Claude Code" FontWeight="Bold" Margin="0,25,0,6" />
             <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6"
