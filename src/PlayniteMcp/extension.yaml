@@ -1,7 +1,7 @@
 Id: PlayniteMcp_147fd9df-a4bd-498d-a4cd-78a4d2c4cc31
 Name: Playnite MCP Server
 Author: TinOnIT
-Version: 0.1.0
+Version: 0.2.0
 Module: PlayniteMcp.dll
 Type: GenericPlugin
 Icon: icon.png

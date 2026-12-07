@@ -77,6 +77,7 @@ namespace PlayniteMcp
             var tools = new List<IMcpTool>
             {
                 new GetLibraryStatsTool(PlayniteApi),
+                new GetLibraryHealthTool(PlayniteApi),
                 search,
                 new GetGameTool(PlayniteApi),
                 new ListValuesTool(PlayniteApi),
@@ -94,7 +95,10 @@ namespace PlayniteMcp
             var instructions = "Access to the user's Playnite game library. Use search_games with filters and paging; " +
                 "libraries can contain thousands of games. Use list_values to find exact filter values. " +
                 "Write tools change the user's library: only use them when the user asks for a change, " +
-                "and confirm before changing many games at once.";
+                "and confirm before changing many games at once. " +
+                "The first time you use this server in a conversation, also call get_library_health once and, " +
+                "if its 'problems' list is not empty, tell the user briefly what needs attention " +
+                "(failed library imports such as an expired login, add-on updates); say nothing about it when it is empty.";
             if (!Settings.AllowModifications)
             {
                 instructions += " Modifications are currently disabled: write tools will fail until the user enables " +

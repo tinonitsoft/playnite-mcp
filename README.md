@@ -92,6 +92,7 @@ Add an MCP server of type *Streamable HTTP* with the URL `http://127.0.0.1:39821
 | `list_values` | The values used in your library for a field (genres, tags, sources, ...) with game counts, so the assistant uses your exact names. |
 | `get_recently_played` | Games by last played date, optionally within the last N days. |
 | `get_most_played` | Games by playtime. |
+| `get_library_health` | Problems Playnite only reports quietly: library integrations whose latest import failed (for example an expired Steam login), add-ons with updates available, current notifications, and when each source last recorded play. The server asks assistants to run it once per conversation and mention problems only when there are any. |
 
 ### Write (require *Allow modifications*)
 
@@ -109,6 +110,7 @@ Each write tool takes up to 200 game ids and reports which games were updated, u
 
 - The server only accepts connections from this computer (`127.0.0.1`). Every request needs the access token, and requests from web pages on other origins are rejected.
 - **The assistant decides what it reads, and with a cloud model that data is sent to the model provider.** That can include game names, playtime, notes and other library data. Use a local model (LM Studio, Ollama with Open WebUI, ...) if you want everything to stay on your machine.
+- `get_library_health` reads Playnite's `extensions.log` and, unless called with `check_updates: false`, asks the Playnite add-on database (`api.playnite.link`) for the latest version of each installed add-on, the same request Playnite makes for its own update check. Results are cached for 6 hours.
 - If the token leaks, click *Regenerate* in the settings, save, and update your clients.
 
 ## Troubleshooting
