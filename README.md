@@ -21,6 +21,13 @@ Ask things like:
 - **Local and authenticated:** the server listens on `127.0.0.1` only and requires an access token.
 - **Read-only by default:** write tools exist but refuse to run until you enable *Allow modifications*. While writes are off, the assistant tells you how to turn them on instead of claiming it can't do it.
 
+## Similar projects
+
+- **[Playnite Bridge](https://github.com/rollacode/playnite-bridge)** is a much broader plugin: a REST API with 50+ endpoints (including launching, installing and deleting games, and running arbitrary C# inside Playnite), library sync across PCs, artwork sync and Xbox-button integration for handhelds. AI assistants use it through a pasted "skill" text or a generated config. Choose it if you want automation and multi-PC sync.
+- **[nonnname/playnite-mcp](https://github.com/nonnname/playnite-mcp)** is another native MCP server, with list, search, details and game launching, and no authentication or write tools.
+
+This extension stays deliberately narrow: a native MCP server for asking about and organizing your library, with token authentication, writes off by default, no code execution and no game launching, plus a health check that tells you when a library integration has stopped importing.
+
 ## Installation
 
 1. Download the latest `.pext` file from [Releases](https://github.com/tinonitsoft/playnite-mcp/releases).
